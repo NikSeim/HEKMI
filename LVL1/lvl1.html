@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Úroveň 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body class="level">
+
+<div id="room"></div>
+
+<script src="../script.js"></script>
+<script>
+  setupLevel({
+    level: 1,
+    title: 'Obytné priestory',
+    image: '../IMGS/LVL1_v2_hq.webp',
+    doorPoly: [[59.17,20.91],[65.61,25.0],[65.61,31.01],[64.27,34.98],[59.25,33.41]],  // форма двери (% от картинки)
+    answer: '1337',        // код двери
+    sticker: '1337',       // что написано на стикере (уберите строку, если стикер не нужен)
+    dialog: [
+      { t: "Hej... počuješ ma? Konečne sa hýbeš.", pose: 1 },
+      { t: "Som Astro, technik tejto lode. Prebral si sa v obytných priestoroch.", pose: 2 },
+      { t: "Loď je poškodená a väčšina systémov je zamknutá.", pose: 1 },
+      { t: "Pamätáš si niečo? Nie? To nevadí, spomienky sa vrátia.", pose: 3 },
+      { t: "Najprv sa musíme dostať von. Všetky dvere sa otvárajú kódom.", pose: 2 },
+      { t: "Poobzeraj sa. Možno nájdeš kód priamo na termináli pri dverách.", pose: 3 }
+    ],
+    next: '../LVL2/lvl2.html'
+  });
+</script>
+</body>
+</html>

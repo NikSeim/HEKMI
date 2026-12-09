@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Úroveň 2</title>
+<!-- Nápoveda pre hráča: flag je ukrytý niekde v kóde stránky. -->
+<!-- FLAG{koridor_hekmi} -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body class="level">
+
+<div id="room"></div>
+
+<script src="../script.js"></script>
+<script>
+  setupLevel({
+    level: 2,
+    title: 'Chodba',
+    image: '../IMGS/LVL2_v2.webp',
+    doorPoly: [[79.04,18.92],[85.58,23.58],[87.01,25.62],[87.01,37.85],[86.4,38.86],[79.24,33.48]],  // дальняя дверь (% от картинки)
+    mode: 'text',                            // текстовый терминал для флага FLAG{...}
+    hash: 'e091b4581b6ed691f0df23f9e97c4bc25095edef01e38436f65a1a0830082bb5',                              // SHA-256 от FLAG{koridor_hekmi}
+    dialog: [
+      { t: "Dobre, vyšli sme z obytného bloku. Toto je hlavná chodba.", pose: 2 },
+      { t: "Cítiš to? Niečo nie je v poriadku, napájanie lode kolíše.", pose: 1 },
+      { t: "Dvere na konci chodby sa neotvoria číselným kódom.", pose: 3 },
+      { t: "Potrebuješ vlajku v tvare FLAG{...}. To je tvoj kľúč.", pose: 3 },
+      { t: "Systém ju niekde ukryl. Počul som, že priamo v kóde stránky.", pose: 1 },
+      { t: "Skús stlačiť F12 a poriadne sa pozri. Daj pozor na komentáre.", pose: 2 }
+    ],
+    robot: {
+      poly: [[70.76,52.4],[73.01,52.11],[73.42,54.15],[73.82,57.93],[74.44,59.68],[74.03,61.14],[71.57,62.59],[69.33,60.84],[69.12,59.68],[70.55,58.52],[70.65,55.31]],   // робот на картинке (% от картинки)
+      hint: [
+        { t: "Bzzz. Kód od dverí nevidím, ale vidím niečo iné: v zdrojovom kóde stránky je komentár.", who: "robot" },
+        { t: "Otvor nástroje pre vývojárov klávesom F12, alebo zobraz zdroj stránky cez Ctrl+U.", who: "robot" },
+        { t: "Hľadaj riadok, ktorý začína FLAG{. Ten zadaj na termináli pri dverách.", who: "robot" },
+        { t: "Bip bup. Veľa šťastia!", who: "robot" }
+      ],
+      dialog: [
+        { t: "Hej, ty tam! Ty si tu pracoval?", who: "hero", pose: 2 },
+        { t: "Bzzz... Dobrý deň. Som ROBO, údržbový droid chodby B.", who: "robot" },
+        { t: "Vieš, ako sa dostať k ďalším dverám?", who: "hero", pose: 3 },
+        { t: "Dvere sú zamknuté. Odomknúť ich môže iba správna vlajka.", who: "robot" },
+        { t: "Moje senzory zachytili podozrivý komentár v zdrojovom kóde tejto stránky.", who: "robot" },
+        { t: "Zdrojový kód? Ako sa tam dostanem?", who: "hero", pose: 3 },
+        { t: "Stlač F12, alebo klikni pravým tlačidlom a vyber Preskúmať. Hľadaj značku FLAG.", who: "robot" },
+        { t: "Ďakujem, ROBO!", who: "hero", pose: 2 },
+        { t: "Bip bup. Rado sa stalo.", who: "robot" }
+      ]
+    },
+    next: '../LVL3/lvl3.html'
+  });
+</script>
+</body>
+</html>

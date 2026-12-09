@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEKMI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="home">
+
+<!-- фон: космос -->
+<div id="stars"></div>
+
+<!-- космический корабль (рисунок кодом; можно заменить на картинку из IMGS) -->
+<svg class="ship" viewBox="0 0 300 120" aria-hidden="true">
+  <path d="M10 60 L60 40 L210 40 L290 60 L210 80 L60 80 Z" fill="#3b4a54" stroke="#1c2c3a" stroke-width="4"/>
+  <path d="M60 40 L110 14 L170 14 L210 40 Z" fill="#2b3b45" stroke="#1c2c3a" stroke-width="4"/>
+  <path d="M60 80 L110 106 L170 106 L210 80 Z" fill="#2b3b45" stroke="#1c2c3a" stroke-width="4"/>
+  <rect x="230" y="52" width="40" height="16" fill="#5be3ea"/>
+  <g fill="#5be3ea"><rect x="90" y="54" width="14" height="12"/><rect x="118" y="54" width="14" height="12"/><rect x="146" y="54" width="14" height="12"/><rect x="174" y="54" width="14" height="12"/></g>
+  <path d="M10 60 L-18 50 L-18 70 Z" fill="#e8923a"/>
+</svg>
+
+<!-- меню -->
+<main class="menu">
+  <h1 class="pixel" id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="row">
+    <button class="btn" id="startBtn"></button>
+    <button class="btn" id="aboutBtn"></button>
+  </div>
+</main>
+
+<!-- окно «О нас» (текст подставляет script.js) -->
+<div id="about"><div class="about-box"></div></div>
+
+<script src="script.js"></script>
+</body>
+</html>

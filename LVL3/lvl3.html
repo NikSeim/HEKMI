@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Úroveň 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body class="level">
+
+<div id="room"></div>
+
+<script src="../script.js"></script>
+<script>
+  setupLevel({
+    level: 3,
+    title: 'Sklad',
+    image: '../IMGS/LVL3_v2.jpeg',          // положите сюда картинку склада
+    door: { x: 40, y: 25, w: 10, h: 20 },   // ПОМЕНЯЙТЕ: откройте lvl3.html#debug и обведите дверь
+    mode: 'text',
+    answer: 'FLAG{sklad_zmen_ma}',           // ПОМЕНЯЙТЕ на свой флаг (или используйте hash: '...')
+    dialog: [
+      { t: "Sklad. Tu sme ukladali všetko, čo loď potrebuje na dlhú cestu.", pose: 3 },
+      { t: "Väčšina debien je prázdna. Niekto tadiaľto prešiel pred nami.", pose: 1 },
+      { t: "Niekde tu by mal ležať dátový disk. Je na ňom ďalšia vlajka.", pose: 2 },
+      { t: "Prehľadaj police a krabice. Nič neprehliadni.", pose: 1 },
+      { t: "Keď ho nájdeš, dvere do ďalšej časti lode sa otvoria.", pose: 2 }
+    ],
+    next: null                               // когда будет готов LVL4: '../LVL4/lvl4.html'
+  });
+</script>
+</body>
+</html>
