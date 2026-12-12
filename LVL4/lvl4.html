@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Úroveň 4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body class="level">
+
+<div id="room"></div>
+
+<script src="../script.js"></script>
+<script>
+  setupLevel({
+    level: 4,
+    title: 'Jedáleň',
+    image: '../IMGS/LVL4_v2.webp',
+    doorPoly: [[69.2, 25.98], [70.1, 24.63], [78.77, 30.85], [80.04, 33.02], [80.04, 52.5], [78.77, 49.53], [69.2, 43.03]],   // dvere (% od obrázka)
+    mode: 'text',
+    hash: '8c7ab679999d6c43ab7ab5ff51969340ae597dba75ebd0aa132527a15c28c809',   // SHA-256 od správnej vlajky
+    screens: [
+      { title: 'portret_kapitana.jpg · VLASTNOSTI', poly: [[56.46, 16.51], [59.62, 18.67], [61.16, 20.03], [61.16, 29.77], [56.64, 25.98]],
+         image: '../IMGS/portret.webp',
+         props: [
+           ['Súbor', 'portret_kapitana.jpg'],
+           ['Typ', 'JPEG obrázok'],
+           ['Rozmery', '520 × 980'],
+           ['Autor', 'Palubný archív HEKMI'],
+           ['Vytvorené', '2187-03-14 08:12'],
+           ['Fotoaparát', 'PortraitCam Mk II'],
+           ['Komentár', 'FLAG{jedalen_kapitan_hekmi}']
+         ] }
+    ],
+    dialog: [
+      { t: "Jedáleň. Tu sa posádka stretávala pri jedle.", pose: 2 },
+      { t: "Nápis ERROR nad pultom bliká už celé hodiny. Radšej si ho nevšímaj.", pose: 1 },
+      { t: "Dvere zase vyžadujú vlajku FLAG{...}. Nikto ju tu nenechal napísanú.", pose: 3 },
+      { t: "Na stene visí portrét kapitána. Fotky v sebe skrývajú viac než len obraz.", pose: 1 },
+      { t: "Pozri sa na vlastnosti súboru. Metadáta sa často využívajú na skrývanie poznámok.", pose: 2 }
+    ],
+    robotHint: [
+      { t: "Klikni na portrét na stene. Zobrazia sa údaje o súbore.", who: 'robot' },
+      { t: "Vlajka je v jednom z polí metadát. Hľadaj niečo, čo vyzerá ako komentár.", who: 'robot' }
+    ],
+    next: '../LVL5/lvl5.html'
+  });
+</script>
+</body>
+</html>

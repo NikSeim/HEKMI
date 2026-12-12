@@ -15,19 +15,30 @@
 <script>
   setupLevel({
     level: 3,
-    title: 'Sklad',
-    image: '../IMGS/LVL3_v2.jpeg',          // положите сюда картинку склада
-    door: { x: 40, y: 25, w: 10, h: 20 },   // ПОМЕНЯЙТЕ: откройте lvl3.html#debug и обведите дверь
+    title: 'Serverovňa',
+    image: '../IMGS/LVL3_v2.webp',
+    doorPoly: [[65.04, 27.88], [66.23, 25.85], [76.08, 31.94], [77.06, 33.83], [77.06, 52.23], [75.76, 51.83], [65.04, 45.06]],   // dvere (% od obrázka)
     mode: 'text',
-    answer: 'FLAG{sklad_zmen_ma}',           // ПОМЕНЯЙТЕ на свой флаг (или используйте hash: '...')
-    dialog: [
-      { t: "Sklad. Tu sme ukladali všetko, čo loď potrebuje na dlhú cestu.", pose: 3 },
-      { t: "Väčšina debien je prázdna. Niekto tadiaľto prešiel pred nami.", pose: 1 },
-      { t: "Niekde tu by mal ležať dátový disk. Je na ňom ďalšia vlajka.", pose: 2 },
-      { t: "Prehľadaj police a krabice. Nič neprehliadni.", pose: 1 },
-      { t: "Keď ho nájdeš, dvere do ďalšej časti lode sa otvoria.", pose: 2 }
+    hash: 'f2b45bf2bfbdebd3fb64ff220d44cfe8d28a17c53b1481e8cae4490d8f6afa32',   // SHA-256 od správnej vlajky
+    screens: [
+      { title: 'PC-01 // SERVER', poly: [[33.01, 35.45], [35.71, 33.83], [41.67, 30.04], [47.62, 29.09], [56.28, 29.09], [58.98, 33.56], [62.77, 36.54], [62.99, 44.65], [60.61, 46.68], [58.98, 43.98], [54.11, 40.6], [50.87, 38.57], [45.45, 40.6], [42.21, 43.3], [37.34, 47.36], [35.71, 46.01], [33.33, 43.03]],
+         output: 'RkxBR3tzZXJ2ZXJvdm5hX2hla21pfQ==' },
+      { title: 'PC-02 // KOMUNIKÁCIA', poly: [[51.08, 66.58], [54.11, 63.6], [58.44, 58.19], [62.77, 56.83], [70.35, 57.51], [71.97, 59.54], [75.76, 60.22], [80.63, 61.57], [82.25, 64.28], [82.03, 73.07], [79.55, 73.75], [75.76, 75.1], [74.68, 72.4], [64.94, 67.66], [58.44, 72.4], [56.82, 77.13], [54.11, 79.84], [51.95, 78.48], [50.87, 73.07]],
+         output: 'WmlhZG5hIHZsYWprYSB0dSBuaWUgamUuIEFsZSBrYXZhIHYgdGVqdG8gbG9kaSBqZSBuYW96YWogZG9icmEgOik=' }
     ],
-    next: null                               // когда будет готов LVL4: '../LVL4/lvl4.html'
+    dialog: [
+      { t: "Serverovňa. Tu sa zbiehajú všetky dáta lode.", pose: 3 },
+      { t: "Dvere sa zase neotvoria bez vlajky v tvare FLAG{...}.", pose: 1 },
+      { t: "Na oboch pracovných staniciach beží terminál. Skús na ne kliknúť.", pose: 2 },
+      { t: "Výstup vyzerá ako zvláštny text. Takto sa často zapisuje Base64.", pose: 1 },
+      { t: "Dekóduj ho a vlajku vpíš do terminálu pri dverách.", pose: 2 }
+    ],
+    robotHint: [
+      { t: "Klikni na oba počítače. Výstup je zakódovaný v Base64.", who: 'robot' },
+      { t: "Dekóduj ho napríklad pomocou atob() v konzole prehliadača alebo online dekodéra.", who: 'robot' },
+      { t: "Jeden z počítačov ťa len vyvádza z miery. Vlajka začína na FLAG{.", who: 'robot' }
+    ],
+    next: '../LVL4/lvl4.html'
   });
 </script>
 </body>
