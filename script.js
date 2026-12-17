@@ -1,17 +1,17 @@
-/* =====================================================================
-   ТЕКСТЫ ИГРЫ — всё, что видит игрок, лежит здесь (можно править)
-   ===================================================================== */
+/* ===================================================================== */
+/* GAME TEXTS: everything the player sees lives here (edit freely) */
+/* ===================================================================== */
 const TEXT = {
-  title: 'HEKMI',
+  title: 'ORION-7',
   subtitle: 'Unikni z vesmírnej lode',
   start: 'Začať',
-  about: 'O nás',
+  about: 'O hre',
   close: 'Zavrieť',
   aboutTitle: 'O HRE',
   aboutBody: [
-    ['O hre', 'Prebudíš sa na vesmírnej lodi a nikto nie je nablízku. Aby si sa dostal von, musíš prejsť desiatimi miestnosťami, nájsť skryté kódy a vlajky (flagy) a otvoriť dvere do ďalšej miestnosti.'],
-    ['Ako to funguje', 'Preskúmaj miestnosť a hľadaj stopy. Klikni na dvere, zadaj kód na termináli a pokračuj ďalej. Poslednú miestnosť otvoríš zložením troch častí vlajky.'],
-    ['O nás', 'Toto je náš vlastný projekt – hra v štýle CTF. (Sem doplňte mená členov tímu.)']
+    ['O hre', 'Prebudíš sa na vesmírnej lodi a nikto nie je nablízku. Aby si sa dostal von, musíš prejsť desiatimi miestnosťami pomocou flagov vo formáte FLAG{...}.'],
+    ['Ako funguje', 'Preskúmaj miestnosť a hľadaj stopy. Klikni na dvere, zadaj flag do terminálu a pokračuj ďalej. Poslednú miestnosť otvoríš zložením troch častí vlajky.'],
+    ['O nás', 'Táto hra je projekt žiakov Súkromného Gymnázia Banskobystického (Mykyta Piatosin, Jakub Seredy).']
   ],
   level: 'ÚROVEŇ',
   codeSticker: 'KÓD:',
@@ -28,7 +28,7 @@ const TEXT = {
 };
 
 /* ===================================================================== */
-/* ОБЩИЕ ФУНКЦИИ                                                         */
+/* COMMON FUNCTIONS */
 /* ===================================================================== */
 function el(tag, cls, html) {
   const e = document.createElement(tag);
@@ -53,7 +53,7 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/* Проверка ответа: либо cfg.hash (SHA-256, безопаснее), либо cfg.answer (обычный текст) */
+/* Answer check: either cfg.hash (SHA-256, safer) or cfg.answer (plain text) */
 async function isCorrect(input, cfg) {
   input = input.trim();
   if (cfg.hash) return (await sha256(input)) === cfg.hash;
@@ -61,29 +61,16 @@ async function isCorrect(input, cfg) {
 }
 
 /* ===================================================================== */
-/* ГЛАВНАЯ СТРАНИЦА (index.html)                                         */
+/* HOME PAGE (index.html) */
 /* ===================================================================== */
 function initHome() {
-  // звёзды
-  const stars = document.getElementById('stars');
-  for (let i = 0; i < 130; i++) {
-    const s = el('div', 'star');
-    const size = Math.random() * 2.5 + 0.5;
-    Object.assign(s.style, {
-      left: Math.random() * 100 + '%', top: Math.random() * 100 + '%',
-      width: size + 'px', height: size + 'px',
-      animationDelay: Math.random() * 3 + 's'
-    });
-    stars.appendChild(s);
-  }
+  initSpace();
 
-  // тексты
   document.getElementById('title').textContent = TEXT.title;
   document.getElementById('subtitle').textContent = TEXT.subtitle;
   document.getElementById('startBtn').textContent = TEXT.start;
   document.getElementById('aboutBtn').textContent = TEXT.about;
 
-  // окно «О нас»
   const about = document.getElementById('about');
   about.querySelector('.about-box').innerHTML =
     '<h2>' + TEXT.aboutTitle + '</h2>' +
@@ -103,16 +90,16 @@ if (document.body.classList.contains('home')) initHome();
 
 
 /* ===================================================================== */
-/* КОСМОС: звёзды с лёгким дрейфом, мерцанием и редкими метеорами      */
+/* SPACE: stars with a slight drift, twinkling and rare meteors */
 /* ===================================================================== */
 function initSpace() {
   const cv = document.createElement('canvas'); cv.id = 'space';
   document.body.prepend(cv);
   const ctx = cv.getContext('2d');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LAYERS = [ { n: 90, v: 4,  r: [0.4, 0.9], p: 4 },    // далёкие
+  const LAYERS = [ { n: 90, v: 4,  r: [0.4, 0.9], p: 4 },
                    { n: 50, v: 9,  r: [0.7, 1.3], p: 10 },
-                   { n: 22, v: 18, r: [1.1, 2.0], p: 22 } ]; // ближние
+                   { n: 22, v: 18, r: [1.1, 2.0], p: 22 } ];
   const COLORS = ['#ffffff', '#cfe9ff', '#bff7f1', '#ffe9c4'];
   let W, H, stars = [], meteor = null, nextMeteor = 4;
 
@@ -144,10 +131,9 @@ function initSpace() {
       const a = still ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(now / 1000 * s.tw + s.ph));
       const x = s.x, y = s.y;
       ctx.globalAlpha = a; ctx.fillStyle = s.c;
-      ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(s.r), Math.ceil(s.r));   // квадратные «пиксельные» звёзды
+      ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(s.r), Math.ceil(s.r));
     }
     ctx.globalAlpha = 1;
-    // редкая падающая звезда
     if (!still) {
       nextMeteor -= dt;
       if (!meteor && nextMeteor <= 0) {
@@ -171,16 +157,16 @@ function initSpace() {
 
 
 /* ===================================================================== */
-/* ПЕРСОНАЖ: выезжает слева, снизу печатает реплики. Клик / Enter / Пробел */
+/* CHARACTER: slides in from the left and types its lines at the bottom. Click / Enter / Space */
 /* ===================================================================== */
-const POSES = 3;                       // сколько поз у персонажа: IMGS/hero1.png ... hero3.png
-const POSE_PATTERN = [1, 2, 1, 3, 2, 3, 1, 3, 2];   // порядок поз, если у реплики не указан pose
-/* ---- робот: три эмоции (IMGS/robot1.png ... robot3.png), меняются случайно ---- */
+const POSES = 3;
+const POSE_PATTERN = [1, 2, 1, 3, 2, 3, 1, 3, 2];
+/* robot: three emotions (IMGS/robot1.png ... robot3.png), switched randomly */
 const ROBOT_EMOS = 3;
 let robotEmo = 0;
 function randomRobotEmo() {
   let n;
-  do { n = 1 + Math.floor(Math.random() * ROBOT_EMOS); } while (n === robotEmo && ROBOT_EMOS > 1);   // две одинаковые подряд не выпадают
+  do { n = 1 + Math.floor(Math.random() * ROBOT_EMOS); } while (n === robotEmo && ROBOT_EMOS > 1);
   return (robotEmo = n);
 }
 function setRobotEmo(robot, n) { robot.querySelector('img').src = '../IMGS/robot' + n + '.png'; }
@@ -193,15 +179,15 @@ function makeRobotChar() {
   return robot;
 }
 let dialogActive = false;
-/* робот-спутник: после знакомства всегда стоит слева, на него можно нажать за подсказкой */
+/* companion robot: after the first meeting it stands on the left; click it for a hint */
 function parkRobot(robot) {
   robot.classList.remove('in', 'dim');
   robot.classList.add('away', 'home', 'idle');
   void robot.offsetWidth;
   robot.classList.remove('away');
 }
-/* запоминаем знакомство с роботом в трёх местах (если одно заблокировано, работает другое) */
-const ROBOT_KEY = 'hekmi_robot';
+/* remember the first meeting in three places (if one is blocked, another still works) */
+const ROBOT_KEY = 'orion7_robot';
 function robotMet() {
   try { if (localStorage.getItem(ROBOT_KEY) === '1') return true; } catch (_) {}
   try { if (sessionStorage.getItem(ROBOT_KEY) === '1') return true; } catch (_) {}
@@ -214,32 +200,45 @@ function markRobotMet() {
   try { if (!(window.name || '').split('|').includes(ROBOT_KEY)) window.name = (window.name ? window.name + '|' : '') + ROBOT_KEY; } catch (_) {}
 }
 
+let heroHints = [], heroHintIdx = 0;
 function startDialog(rawLines, onDone, opts) {
   opts = opts || {};
   if (!rawLines || !rawLines.length || dialogActive) return;
   dialogActive = true;
-  // реплика: строка, либо объект { t: 'текст', pose: 2, who: 'robot' }  (who: 'hero' по умолчанию)
   const L = rawLines.map((l, i) => {
     const o = typeof l === 'string' ? { t: l } : l;
     return { t: o.t, who: o.who || 'hero', emo: o.emo, pose: o.pose || POSE_PATTERN[i % POSE_PATTERN.length] };
   });
   for (let p = 1; p <= POSES; p++) { const pre = new Image(); pre.src = '../IMGS/hero' + p + '.png'; }
   const firstHero = L.find(l => l.who === 'hero') || L[0];
-  const hero = el('div'); hero.id = 'hero';
-  const heroImg = el('img'); heroImg.alt = ''; heroImg.draggable = false; heroImg.src = '../IMGS/hero' + firstHero.pose + '.png';
-  hero.appendChild(heroImg); let curPose = firstHero.pose;
-  document.body.appendChild(hero);
+  /* the astronaut stays on the left after the dialog; a new dialog reuses the same element */
+  let hero = document.getElementById('hero');
+  let heroImg;
+  if (hero) { heroImg = hero.querySelector('img'); hero.classList.remove('idle'); }
+  else {
+    hero = el('div'); hero.id = 'hero';
+    heroImg = el('img'); heroImg.alt = ''; heroImg.draggable = false;
+    hero.appendChild(heroImg);
+    const hit = el('div'); hit.id = 'heroHit'; hit.title = 'ASTRO';
+    hit.addEventListener('click', () => {
+      if (dialogActive || !heroHints.length) return;
+      const t = heroHints[heroHintIdx++ % heroHints.length];
+      startDialog([{ t: t, pose: 1 + (heroHintIdx % POSES) }]);
+    });
+    hero.appendChild(hit);
+    document.body.appendChild(hero);
+  }
+  heroImg.src = '../IMGS/hero' + firstHero.pose + '.png'; let curPose = firstHero.pose;
 
-  // робот справа — только если в диалоге есть его реплики
   let robot = null, robotWasThere = false;
-  const rc0 = document.getElementById('robotChar');          // робот может уже стоять слева (после знакомства)
+  const rc0 = document.getElementById('robotChar');
   if (L.some(l => l.who === 'robot')) {
     robot = rc0;
     robotWasThere = !!rc0;
     if (!robot) robot = makeRobotChar();
   }
   const parked = rc0 && rc0.classList.contains('home') ? rc0 : null;
-  if (parked) parked.classList.add('away');                  // пока говорит космонавт, робот-спутник прячется
+  if (parked) parked.classList.add('away');
   const box = el('div'); box.id = 'dlg';
   box.innerHTML = '<div class="name"></div><div class="txt"></div><div class="next">' + TEXT.next + '</div>';
   document.body.appendChild(box);
@@ -250,9 +249,9 @@ function startDialog(rawLines, onDone, opts) {
     const robotTalks = L[i].who === 'robot';
     nameEl.textContent = robotTalks ? TEXT.robotName : TEXT.speaker;
     box.classList.toggle('robot', robotTalks);
-    hero.classList.toggle('dim', !!robot && robotTalks);          // тот, кто молчит, затемнён
+    hero.classList.toggle('dim', !!robot && robotTalks);
     if (robot) robot.classList.toggle('dim', !robotTalks);
-    if (robotTalks && robot) setRobotEmo(robot, L[i].emo || randomRobotEmo());      // на каждой реплике робота — случайная эмоция
+    if (robotTalks && robot) setRobotEmo(robot, L[i].emo || randomRobotEmo());
     if (!robotTalks && L[i].pose !== curPose) { curPose = L[i].pose; heroImg.src = '../IMGS/hero' + curPose + '.png'; }
   }
   function type() {
@@ -273,11 +272,11 @@ function startDialog(rawLines, onDone, opts) {
   }
   function close() {
     closed = true; clearInterval(timer);
-    hero.classList.remove('in'); box.classList.remove('in');
+    hero.classList.remove('dim'); hero.classList.add('idle'); box.classList.remove('in');
     if (robot) { robot.classList.remove('in'); robot.classList.remove('dim'); }
     document.removeEventListener('keydown', onKey);
-    setTimeout(() => { hero.remove(); box.remove(); if (robot && !opts.keepRobot) robot.remove();
-      if (robot && opts.keepRobot) parkRobot(robot);                       // после разговора робот встаёт слева
+    setTimeout(() => { box.remove(); if (robot && !opts.keepRobot) robot.remove();
+      if (robot && opts.keepRobot) parkRobot(robot);
       else if (parked) parked.classList.remove('away');
       dialogActive = false; if (onDone) onDone(); }, 800);
   }
@@ -297,18 +296,18 @@ function startDialog(rawLines, onDone, opts) {
 }
 
 /* ===================================================================== */
-/* УРОВЕНЬ (lvlN.html вызывает setupLevel({...}))                        */
+/* LEVEL (lvlN.html calls setupLevel({...})) */
 /* ===================================================================== */
-const AVAILABLE_LEVELS = [1, 2, 3, 4, 5];                         // какие уровни уже есть (добавляйте новые сюда)
+const AVAILABLE_LEVELS = [1, 2, 3, 4, 5];
 const TERMINAL_IMG = '../IMGS/terminal.png';
-const TW = 688, TH = 864;                                  // размер terminal.png
-const COLS = [[104, 252], [272, 418], [440, 586]];          // колонки кнопок (px)
-const ROWS = [[328, 425], [444, 541], [562, 659], [672, 776]]; // ряды кнопок (px)
+const TW = 688, TH = 864;
+const COLS = [[104, 252], [272, 418], [440, 586]];
+const ROWS = [[328, 425], [444, 541], [562, 659], [672, 776]];
 const KEYS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['X', '0', 'OK']];
 
 /* ===================================================================== */
-/* ОБЪЕКТ НА КАРТИНКЕ, НА КОТОРЫЙ МОЖНО НАЖАТЬ (дверь, робот...)         */
-/* при наведении: объект светлеет, от контура расходятся чёрточки блеска  */
+/* CLICKABLE OBJECT ON THE PICTURE (door, robot...): lights up on hover, short shine rays spread from its outline */
+/* shine: short lines spread away from the door */
 /* ===================================================================== */
 function makeHotspot(room, image, pts) {
   const NS = 'http://www.w3.org/2000/svg';
@@ -353,7 +352,7 @@ function makeHotspot(room, image, pts) {
   }
   poly.addEventListener('mouseenter', () => { buildRays(); glow.classList.add('on'); rays.classList.add('on'); });
   poly.addEventListener('mouseleave', () => { glow.classList.remove('on'); rays.classList.remove('on'); });
-  poly.remove_ = () => { svg.remove(); glow.remove(); rays.remove(); };   // убрать объект с картинки
+  poly.remove_ = () => { svg.remove(); glow.remove(); rays.remove(); };
   return poly;
 }
 
@@ -363,55 +362,91 @@ function setupLevel(cfg) {
   const modal = el('div'); modal.id = 'modal'; document.body.appendChild(modal);
   let busy = false;
 
-  /* --- комната: картинка, дверь, подписи --- */
+  
   const img = el('img'); img.draggable = false; img.src = cfg.image; img.alt = cfg.title; room.appendChild(img);
 
-  /* дверь: многоугольник (точки в % от картинки) или прямоугольник door:{x,y,w,h} */
+  
   const pts = cfg.doorPoly || [
     [cfg.door.x, cfg.door.y], [cfg.door.x + cfg.door.w, cfg.door.y],
     [cfg.door.x + cfg.door.w, cfg.door.y + cfg.door.h], [cfg.door.x, cfg.door.y + cfg.door.h]
   ];
   const door = makeHotspot(room, cfg.image, pts);
 
-  /* компьютеры: cfg.screens = [{ poly, title, output }] — по нажатию открывается экран с бегущими символами,
-     в конце они останавливаются и остаётся текст output (например строка в base64) */
+  /* computers: cfg.screens = [{ poly, title, output | html | logs }] - click opens a screen (running symbols that end with the text output, a free-form window, or a log viewer) */
   (cfg.screens || []).forEach(sc => {
     const h = makeHotspot(room, cfg.image, sc.poly);
     h.addEventListener('click', () => openScreen(sc));
   });
 
-  /* робот: cfg.robot = { poly, dialog, hint }.
-     1) на картинке на него можно нажать ОДИН раз: идёт первый разговор;
-     2) потом робот остаётся справа, и на него можно нажимать, чтобы получить подсказку (cfg.robot.hint) */
-  const hintLines = (cfg.robot && cfg.robot.hint) || cfg.robotHint || TEXT.robotNoHint;
-  const bindHint = rc => { rc.onclick = () => startDialog(hintLines, null, { keepRobot: true }); };
-  if (cfg.robot) {
-    const spot = makeHotspot(room, cfg.image, cfg.robot.poly);
-    let cleanImg = null;
-    if (cfg.robot.imageAfter) {                                   // та же комната, но без робота
-      cleanImg = el('img', 'room-clean'); cleanImg.draggable = false; cleanImg.src = cfg.robot.imageAfter; cleanImg.alt = '';
-      room.insertBefore(cleanImg, room.children[1]);
+  /* blinking lights: cfg.blinkLayers = [png, ...] - transparent overlays that darken exact LED pixels, each fades on its own rhythm */
+  (cfg.blinkLayers || []).forEach((src, i) => {
+    const scr = /scr\d|disp[5-8]/.test(src);                      // screen layers: slow, soft fade; LED layers: quick blink
+    const im = el('img', 'ledlayer' + (scr ? ' scr' : '')); im.src = src; im.alt = ''; im.draggable = false;
+    if (scr) im.style.animationDuration = [2.4, 3.6, 2.9, 4.2][i % 4] + 's';
+    else if (/err\d/.test(src)) { const n = +src.match(/err(\d)/)[1]; im.style.animationName = 'errflick' + n; im.style.animationDuration = [5.3, 7.1, 6.2, 8.6][n - 1] + 's'; }   // ERROR board
+    else if (/ups/.test(src)) { im.style.animationName = 'upspulse'; im.style.animationDuration = '3.6s'; im.style.animationTimingFunction = 'ease-in-out'; }   // UPS: slow pulse
+    else if (/lamp_w/.test(src)) { im.style.animationName = 'lampflicker'; im.style.animationDuration = (7.3 + (i % 2) * 4.1).toFixed(1) + 's'; }   // wall lamps: each its own rare flicker
+    else if (/lamp/.test(src)) { im.style.animationName = 'lampflicker'; im.style.animationDuration = '9s'; }   // wall lamp: rare irregular flicker
+    else {                                              // every LED layer: own period, own on/off ratio (3 keyframe variants), own phase
+      im.style.animationName = 'ledblink' + (i % 3 + 1);
+      im.style.animationDuration = (0.8 + ((i * 37) % 27) / 10).toFixed(2) + 's';
     }
-    if (robotMet()) {                                             // с роботом уже знакомы: на картинке его нет
-      spot.remove_();
-      if (cleanImg) { cleanImg.style.transition = 'none'; cleanImg.classList.add('show'); }
-    } else {
-      spot.addEventListener('click', () => {
-        if (dialogActive) return;
-        spot.remove_();                                           // подсветка и зона нажатия исчезают
-        if (cleanImg) cleanImg.classList.add('show');             // робот плавно исчезает с картинки
-        markRobotMet();
-        startDialog(cfg.robot.dialog, () => bindHint(document.getElementById('robotChar')), { keepRobot: true });
-      });
+    im.style.animationDelay = (/ups/.test(src) ? -0.9 : /lamp_w/.test(src) ? -(i * 3.3 + 1.4) : /lamp/.test(src) ? -2 : /err\d/.test(src) ? -1.7 * i : -((i * 53) % 31) / 10).toFixed(2) + 's';
+    room.appendChild(im);
+  });
+
+  /* sparks from a broken device: cfg.sparks = [[x%, y%], ...] - short blue-white flashes flying out in random directions */
+  (cfg.sparks || []).forEach((sp, k) => {
+    const box = el('div', 'spark'); box.style.left = sp[0] + '%'; box.style.top = sp[1] + '%';
+    for (let i = 0; i < 7; i++) {
+      const p = el('i'), a = (i / 7) * Math.PI * 2 + k + (i % 2) * 0.5, d = 9 + (i * 5) % 11;
+      p.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px'); p.style.setProperty('--dy', (Math.sin(a) * d * 0.8 + 3).toFixed(1) + 'px');
+      p.style.animationDelay = (-(i % 3) * 2.3 - (i * 0.07)).toFixed(2) + 's';
+      p.style.animationDuration = (6.5 + (i % 3) * 0.9).toFixed(1) + 's';
+      box.appendChild(p);
     }
-  }
-  if (robotMet() && !document.getElementById('robotChar')) {      // робот-спутник слева на каждом уровне
-    const rc = makeRobotChar();
-    rc.classList.add('home', 'idle');
-    bindHint(rc);
+    room.appendChild(box);
+  });
+
+  /* bubbles in a water jug: cfg.bubbles = [[x%, y%, rise%], ...] */
+  (cfg.bubbles || []).forEach((b, i) => {
+    const d = el('div', 'bub');
+    d.style.left = b[0] + '%'; d.style.setProperty('--y0', b[1] + '%'); d.style.setProperty('--y1', (b[1] - b[2]) + '%');
+    d.style.animationDuration = (3.4 + i * 0.9).toFixed(1) + 's'; d.style.animationDelay = (-i * 1.9).toFixed(1) + 's';
+    room.appendChild(d);
+  });
+
+  /* screen effects: cfg.screenFx = [{ t: 'scan' | 'radar', p: [[x, y], ...] }] in picture pixels, cfg.fxSize = [w, h] */
+  if (cfg.screenFx) {
+    const [FW, FH] = cfg.fxSize;
+    cfg.screenFx.forEach((f, i) => {
+      const xs = f.p.map(q => q[0]), ys = f.p.map(q => q[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const bw = x1 - x0, bh = y1 - y0;
+      const box = el('div', 'fx ' + f.t);
+      box.style.left = (x0 / FW * 100) + '%'; box.style.top = (y0 / FH * 100) + '%';
+      box.style.width = (bw / FW * 100) + '%'; box.style.height = (bh / FH * 100) + '%';
+      box.style.clipPath = 'polygon(' + f.p.map(q => ((q[0] - x0) / bw * 100).toFixed(1) + '% ' + ((q[1] - y0) / bh * 100).toFixed(1) + '%').join(',') + ')';
+      const inner = el('i');
+      if (f.t === 'radar') {
+        const m = Math.hypot(bw, bh);
+        inner.style.width = (m / bw * 100) + '%'; inner.style.height = (m / bh * 100) + '%';
+        inner.style.animationDuration = '3.6s';
+      } else {
+        inner.style.animationDuration = (3 + (i % 4) * 0.7).toFixed(1) + 's';
+      }
+      inner.style.animationDelay = (-i * 0.9).toFixed(1) + 's';
+      box.appendChild(inner); room.appendChild(box);
+    });
   }
 
-  /* счётчик уровней со стрелками (быстрый переход между готовыми уровнями) */
+  /* plain hotspots: cfg.hotspots = [{ poly, dialog }] - click starts an astronaut dialog */
+  (cfg.hotspots || []).forEach(hs => {
+    const h = makeHotspot(room, cfg.image, hs.poly);
+    h.addEventListener('click', () => { if (!dialogActive) startDialog(hs.dialog); });
+  });
+
+  /* level counter with arrows */
   const hud = el('div', 'hud');
   const goTo = n => {
     document.body.classList.add('fade');
@@ -431,20 +466,104 @@ function setupLevel(cfg) {
 
   if (location.hash === '#debug') enableDebug(room);
 
-  /* персонаж и его реплики в начале уровня */
+  
+  heroHints = cfg.hint || [];
   startDialog(cfg.dialog);
 
-  /* --- открыть / закрыть терминал --- */
+  
   function open() {
     modal.innerHTML = '';
     modal.classList.add('open');
     modal.appendChild(cfg.mode === 'text' ? buildConsole() : buildKeypad());
   }
   function close() { if (!busy) modal.classList.remove('open'); }
+  /* vending machine interface: picture of the machine + clickable keypad, 2-digit codes */
+  function buildVending(items, img) {
+    const box = el('div', 'vmx');
+    let code = '', busy = false;
+    const W = 864, H = 1152;
+    const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
+    const colX = [177, 245, 316, 385, 453, 521], rowY = [[295, 425], [480, 605], [660, 795]];
+    let h = '<img class="vmx-img" alt="" draggable="false" src="' + img + '">';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+      h += '<div class="vmx-slot" data-c="' + (r + 1) + '' + c + '" style="left:' + pc(colX[c] - 33, W) + ';top:' + pc(rowY[r][0], H) +
+        ';width:' + pc(66, W) + ';height:' + pc(rowY[r][1] - rowY[r][0], H) + '"></div>';
+    }
+    const kx = [648, 675, 702], ky = [576, 601, 626, 652], kl = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+    kl.forEach((k, i) => {
+      h += '<div class="vmx-k" data-k="' + k + '" style="left:' + pc(kx[i % 3] - 13, W) + ';top:' + pc(ky[Math.floor(i / 3)] - 11, H) +
+        ';width:' + pc(26, W) + ';height:' + pc(22, H) + '"></div>';
+    });
+    h += '<div class="vmx-lcd" style="left:' + pc(636, W) + ';top:' + pc(468, H) + ';width:' + pc(80, W) + ';height:' + pc(46, H) + '"></div>';
+    h += '<div class="vmx-go" style="left:' + pc(633, W) + ';top:' + pc(717, H) + ';width:' + pc(86, W) + ';height:' + pc(30, H) + '"></div>';
+    h += '<div class="vmx-tray" style="left:' + pc(225, W) + ';top:' + pc(978, H) + ';width:' + pc(255, W) + ';height:' + pc(90, H) + '"></div>';
+    box.innerHTML = h;
+    const lcd = box.querySelector('.vmx-lcd'), tray = box.querySelector('.vmx-tray');
+    const show = (a, b) => { lcd.innerHTML = '<span>' + a + '</span><b>' + (b || '') + '</b>'; };
+    const idle = () => show('CREDIT:', '0 CR');
+    idle();
+    function openNote(it) {
+      const n = el('div', 'vm-note');
+      n.innerHTML = '<div class="vm-note-h">' + it.name + '</div><pre></pre><div class="vm-note-x">klikni pre zatvorenie</div>';
+      n.querySelector('pre').textContent = it.note;
+      n.addEventListener('mousedown', e => e.stopPropagation());
+      n.addEventListener('click', () => n.remove());
+      box.appendChild(n); beep(520, .05);
+    }
+    function dispense(c) {
+      const it = items.find(x => x.code === c);
+      code = '';
+      if (!it) { show('NEPLATNÝ', 'KÓD'); beep(180, .15); setTimeout(idle, 1200); return; }
+      if (it.note === null) { show('VYPREDANÉ', c); beep(180, .2); setTimeout(idle, 1400); return; }
+      busy = true; show('VYDÁVAM', c); let n = 0;
+      const t = setInterval(() => { beep(300 + (n++ % 4) * 60, .04); }, 150);
+      setTimeout(() => {
+        clearInterval(t); beep(700, .1);
+        tray.innerHTML = '';
+        const p = el('div', 'vmx-item', it.name); p.style.setProperty('--c1', it.c1); p.style.setProperty('--c2', it.c2);
+        p.title = 'Zober'; p.addEventListener('click', () => { openNote(it); });
+        tray.appendChild(p); show('ZOBER', 'SI'); busy = false;
+        setTimeout(() => { if (!busy && !code) idle(); }, 2500);
+      }, 1100);
+    }
+    function press(k) {
+      if (busy) return;
+      beep(480, .03);
+      if (k === '*') { code = ''; idle(); return; }
+      if (k === '#') { if (code.length === 2) dispense(code); return; }
+      if (code.length < 2) { code += k; show('KÓD:', code + (code.length < 2 ? '_' : '')); }
+    }
+    box.querySelectorAll('.vmx-k').forEach(b => b.addEventListener('click', () => press(b.dataset.k)));
+    box.querySelector('.vmx-go').addEventListener('click', () => {
+      if (busy) return; beep(480, .03);
+      if (code.length === 2) dispense(code); else { show('KÓD:', '__'); beep(180, .1); }
+    });
+    box.querySelectorAll('.vmx-slot').forEach(s => s.addEventListener('click', () => {
+      if (busy) return; beep(480, .03); dispense(s.dataset.c);
+    }));
+    return box;
+  }
+
   function openScreen(sc) {
     modal.innerHTML = '';
     modal.classList.add('open');
-    if (sc.logs) {                                        // просмотр логов с фильтром (grep)
+    if (sc.vending) { modal.appendChild(buildVending(sc.vending, sc.vendingImg)); beep(520, .06); return; }
+    if (sc.html) {                                       // free-form window (notes, papers, photos)
+      if (sc.bare) {                                     // no window frame: only the object itself (click outside or Esc closes)
+        const o = el('div', 'bare', sc.html);
+        modal.appendChild(o);
+        beep(520, .06);
+        return;
+      }
+      const pc = el('div', 'pc');
+      pc.innerHTML = '<div class="pc-bar"><span>' + sc.title + '</span><span class="pc-x" title="Esc">✕</span></div>' +
+        '<div class="pc-out doc">' + sc.html + '</div>';
+      modal.appendChild(pc);
+      pc.querySelector('.pc-x').addEventListener('click', close);
+      beep(520, .06);
+      return;
+    }
+    if (sc.logs) {
       const pc = el('div', 'pc');
       pc.innerHTML = '<div class="pc-bar"><span>' + sc.title + '</span><span class="pc-x" title="Esc">✕</span></div>' +
         '<div class="logs-filter"><span>grep</span><input id="lgf" placeholder="napr. ERROR" autocomplete="off" spellcheck="false"></div>' +
@@ -455,16 +574,6 @@ function setupLevel(cfg) {
       const rows = sc.logs.map(t => { const d = el('div', 'lg'); d.textContent = t; if (/\[ERROR\]/.test(t)) d.classList.add('e'); else if (/\[WARN\]/.test(t)) d.classList.add('w'); box.appendChild(d); return d; });
       inp.addEventListener('input', () => { const q = inp.value.toLowerCase(); rows.forEach(d => d.hidden = q && !d.textContent.toLowerCase().includes(q)); });
       beep(520, .06); setTimeout(() => inp.focus(), 50);
-      return;
-    }
-    if (sc.props) {                                      // окно «свойства файла» (метаданные картинки)
-      const pc = el('div', 'pc');
-      pc.innerHTML = '<div class="pc-bar"><span>' + sc.title + '</span><span class="pc-x" title="Esc">✕</span></div>' +
-        '<div class="pc-out props"><img alt="" draggable="false" src="' + sc.image + '"><table>' +
-        sc.props.map(r => '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>').join('') + '</table></div>';
-      modal.appendChild(pc);
-      pc.querySelector('.pc-x').addEventListener('click', close);
-      beep(520, .06);
       return;
     }
     const pc = el('div', 'pc');
@@ -498,7 +607,7 @@ function setupLevel(cfg) {
   modal.addEventListener('mousedown', e => { if (e.target === modal) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
-  /* --- успех: переход на следующий уровень --- */
+  
   function success() {
     busy = true;
     setTimeout(() => {
@@ -515,7 +624,7 @@ function setupLevel(cfg) {
     }, 1000);
   }
 
-  /* ---------------- цифровая панель ---------------- */
+  
   function buildKeypad() {
     const len = cfg.length || (cfg.answer || '').length;
     const panel = el('div', 'panel');
@@ -568,7 +677,7 @@ function setupLevel(cfg) {
     return panel;
   }
 
-  /* ---------------- текстовая консоль (для флагов) ---------------- */
+  
   function buildConsole() {
     const box = el('div', 'console');
     box.innerHTML =
@@ -584,7 +693,7 @@ function setupLevel(cfg) {
           '<div><div class="con-big">PRÍSTUP ZAMKNUTÝ</div><div class="dim">' + TEXT.consoleHint + '</div></div>' +
         '</div>' +
         '<div id="clog"></div>' +
-        '<div class="line"><span class="ps">hekmi@dvere:~$</span>' +
+        '<div class="line"><span class="ps">orion7@dvere:~$</span>' +
           '<input id="cin" placeholder="FLAG{...}" autocomplete="off" spellcheck="false"></div>' +
         '<div class="bar"><i></i></div>' +
       '</div>';
@@ -614,14 +723,14 @@ function setupLevel(cfg) {
 }
 
 /* ===================================================================== */
-/* РЕЖИМ НАСТРОЙКИ ДВЕРИ: откройте страницу с  #debug  в конце адреса     */
-/* и обведите мышью дверь — внизу появятся готовые проценты.             */
+/* DOOR SETUP MODE: open the page with #debug at the end of the address and outline the door with the mouse - ready percentages appear at the bottom */
+
 /* ===================================================================== */
 function enableDebug(room) {
   const out = el('div');
   Object.assign(out.style, { position: 'fixed', left: '10px', bottom: '10px', zIndex: 99,
     background: '#000c', color: '#ff0', padding: '8px 12px', font: '13px monospace', borderRadius: '4px' });
-  out.textContent = 'DEBUG: обведите дверь мышью';
+  out.textContent = 'DEBUG: outline the door with the mouse';
   document.body.appendChild(out);
   const box = el('div');
   Object.assign(box.style, { position: 'absolute', border: '2px dashed #f0f', pointerEvents: 'none', display: 'none' });
@@ -643,6 +752,6 @@ function enableDebug(room) {
   });
 }
 
-/* нельзя выделять и таскать картинки */
+/* no selecting or dragging pictures */
 document.addEventListener('dragstart', e => e.preventDefault());
-document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('input, .pc-out')) e.preventDefault(); });
+document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('input, .pc-out, .sheet, .vm-note')) e.preventDefault(); });

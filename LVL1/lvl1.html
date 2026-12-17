@@ -17,18 +17,28 @@
     level: 1,
     title: 'Obytné priestory',
     image: '../IMGS/LVL1_v2_hq.webp',
-    doorPoly: [[59.17,20.91],[65.61,25.0],[65.61,31.01],[64.27,34.98],[59.25,33.41]],  // форма двери (% от картинки)
-    answer: '1337',        // код двери
-    sticker: '1337',       // что написано на стикере (уберите строку, если стикер не нужен)
+    doorPoly: [[59.17,20.91],[65.61,25.0],[65.61,31.01],[64.27,34.98],[59.25,33.41]],  // door shape (% of the picture)
+    answer: '1337',        // door code
+    screens: [
+      { title: 'SKRIŇA // bočná strana', poly: [[29.27, 44.09], [31.14, 43.15], [33.45, 45.15], [33.45, 55.66], [31.79, 57.41], [29.27, 55.03]],
+         bare: true,
+         html: '<img class="locker-img" alt="Bok skrine s nálepkou" draggable="false" src="../IMGS/skrina_bok.png">' }
+    ],
+    hotspots: [
+      { poly: [[31.4, 67.2], [34.4, 64.7], [40.3, 67.9], [36.6, 71.3]], dialog: [
+        { t: "Raňajky ostali tak, ako ich posádka nechala.", pose: 2 }
+      ] }
+    ],
+    blinkLayers: ['../IMGS/disp1.png', '../IMGS/disp2.png', '../IMGS/disp3.png', '../IMGS/disp4.png', '../IMGS/disp5.png', '../IMGS/disp6.png', '../IMGS/disp7.png', '../IMGS/disp8.png'],
+    hint: ["Skús sa poobzerať po miestnosti. Na skrini je niečo nalepené.", "Kód zo skrine patrí na číselnú klávesnicu pri dverách."],
     dialog: [
       { t: "Hej... počuješ ma? Konečne sa hýbeš.", pose: 1 },
       { t: "Som Astro, technik tejto lode. Prebral si sa v obytných priestoroch.", pose: 2 },
       { t: "Loď je poškodená a väčšina systémov je zamknutá.", pose: 1 },
       { t: "Pamätáš si niečo? Nie? To nevadí, spomienky sa vrátia.", pose: 3 },
       { t: "Najprv sa musíme dostať von. Všetky dvere sa otvárajú kódom.", pose: 2 },
-      { t: "Poobzeraj sa. Možno nájdeš kód priamo na termináli pri dverách.", pose: 3 }
+      { t: "Poobzeraj sa po miestnosti. Niekto mohol kód niekam odložiť.", pose: 3 }
     ],
-    robotHint: [{ t: "Kód je na nálepke na termináli pri dverách. Stačí ho prepísať.", who: 'robot' }],
     next: '../LVL2/lvl2.html'
   });
 </script>

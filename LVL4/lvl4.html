@@ -16,33 +16,29 @@
   setupLevel({
     level: 4,
     title: 'Jedáleň',
-    image: '../IMGS/LVL4_v2.webp',
-    doorPoly: [[69.2, 25.98], [70.1, 24.63], [78.77, 30.85], [80.04, 33.02], [80.04, 52.5], [78.77, 49.53], [69.2, 43.03]],   // dvere (% od obrázka)
+    image: '../IMGS/LVL4_v3.webp',
+    doorPoly: [[69.2, 25.98], [70.1, 24.63], [78.77, 30.85], [80.04, 33.02], [80.04, 52.5], [78.77, 49.53], [69.2, 43.03]],   // door (% of the picture)
     mode: 'text',
-    hash: '8c7ab679999d6c43ab7ab5ff51969340ae597dba75ebd0aa132527a15c28c809',   // SHA-256 od správnej vlajky
+    hash: 'f083397feaf71d08c87310b77d072e81ad6dcf4ba13aec2aa63547c56a41a9fb',   // SHA-256 of the correct flag
     screens: [
-      { title: 'portret_kapitana.jpg · VLASTNOSTI', poly: [[56.46, 16.51], [59.62, 18.67], [61.16, 20.03], [61.16, 29.77], [56.64, 25.98]],
-         image: '../IMGS/portret.webp',
-         props: [
-           ['Súbor', 'portret_kapitana.jpg'],
-           ['Typ', 'JPEG obrázok'],
-           ['Rozmery', '520 × 980'],
-           ['Autor', 'Palubný archív HEKMI'],
-           ['Vytvorené', '2187-03-14 08:12'],
-           ['Fotoaparát', 'PortraitCam Mk II'],
-           ['Komentár', 'FLAG{jedalen_kapitan_hekmi}']
-         ] }
+      { title: 'portret_kapitana.png', poly: [[56.46, 16.51], [59.62, 18.67], [61.16, 20.03], [61.16, 29.77], [56.64, 25.98]], bare: true, html: '<img class="portrait-img" alt="" draggable="false" src="../IMGS/portret_kapitana.png">' },
+      { title: 'AUTOMAT', poly: [[12.7, 45.2], [18.2, 41.1], [22.2, 44.1], [22.2, 62.7], [17.4, 66.9], [15.9, 66.1], [15.9, 47.8]],
+        vendingImg: "../IMGS/automat.webp",
+        vending: [{"code": "10", "name": "KÁVA", "c1": "#7a5236", "c2": "#3a2414", "note": "Káva bez cukru.\nVlajka v nej nie je."}, {"code": "11", "name": "KÁVA", "c1": "#7a5236", "c2": "#3a2414", "note": "Dvojitá káva.\nAj tak ťa to nezobudí."}, {"code": "12", "name": "ENERGY", "c1": "#3a6ad8", "c2": "#142a68", "note": "Umlja3JvbGxlZCEgVG90byBqZSBsZW4gYXV0b21hdCBzIGNoaXBzYW1p"}, {"code": "13", "name": "COLA", "c1": "#c84a4a", "c2": "#5a1414", "note": "WRWR MH OHQ VPHW"}, {"code": "14", "name": "ČAJ", "c1": "#6ac58a", "c2": "#1c5a34", "note": "Zelený čaj.\nStudený a bez vlajky."}, {"code": "15", "name": "POMARANČ", "c1": "#e8902a", "c2": "#7a4210", "note": "Pomarančový džús.\nPlatnosť vypršala."}, {"code": "20", "name": "TYČINKA", "c1": "#d8c060", "c2": "#6a5818", "note": "Dátum spotreby: 2143.\nUž je to trochu stará tyčinka."}, {"code": "21", "name": "CHIPSY", "c1": "#e0a030", "c2": "#7a4a10", "note": "3 1 4 1 5 · 9 2 6 5 · 3 5 8 9\n8 4 2 7 · 0 0 0 1 · 6 6 6 0\n1 1 2 3 · 5 8 1 3 · 2 1 3 4"}, {"code": "22", "name": "POLIEVKA", "c1": "#c89040", "c2": "#5a3a10", "note": "Konzerva bez etikety.\nVnútri je len polievka."}, {"code": "23", "name": "SUŠIENKY", "c1": "#c97a4a", "c2": "#5a2a12", "note": "VmxhamthIGplIHYgYXV0b21hdGU/IE5pZSwgc3UgdGFtIGxlbiBzdXNpZW5reQ=="}, {"code": "24", "name": "ORECHY", "c1": "#b08a50", "c2": "#4a3410", "note": "Prázdny obal.\nNiekto vyjedol aj orechy."}, {"code": "25", "name": "CUKRÍKY", "c1": "#d8504a", "c2": "#6a1818", "note": "Cukríky v ovocných príchutiach.\nVlajka nie je v cene."}, {"code": "30", "name": "SENDVIČ", "c1": "#c8a870", "c2": "#5a4a28", "note": "Sendvič z minulého týždňa.\nRadšej ho nejedz."}, {"code": "31", "name": "REZANCE", "c1": "#e0a850", "c2": "#6a4a18", "note": "Instantné rezance.\nChýba horúca voda."}, {"code": "32", "name": "OVOCIE", "c1": "#d86a3a", "c2": "#6a2410", "note": "Ovocná krabička.\nJablko, pomaranč, nič viac."}, {"code": "33", "name": "ŠŤAVA", "c1": "#a8c870", "c2": "#4a6a20", "note": "Zeleninová šťava.\nChutí ako vesmír."}, {"code": "34", "name": "VODA", "c1": "#5aa0e0", "c2": "#1a4070", "note": null}, {"code": "35", "name": "ČOKOLÁDA", "c1": "#7a4a8a", "c2": "#2e1838", "note": "0x4e 0x65 0x20 0x74 0x75 0x20 0x6e 0x69 0x65 0x20 0x6a 0x65"}]}
     ],
+    hotspots: [
+      { poly: [[47.7, 77.5], [53.5, 73.6], [62.3, 80.9], [56.7, 85.1]], dialog: [{ t: "Jedlo je ešte na stoloch. Zmizli uprostred obeda.", pose: 2 }] },
+      { poly: [[59.3, 68.5], [64.6, 65.0], [73.8, 72.1], [68.9, 76.1]], dialog: [{ t: "Jedlo je ešte na stoloch. Zmizli uprostred obeda.", pose: 2 }] },
+      { poly: [[70.9, 60.6], [76.3, 56.4], [85.5, 63.7], [80.9, 67.7]], dialog: [{ t: "Jedlo je ešte na stoloch. Zmizli uprostred obeda.", pose: 2 }] }
+    ],
+    blinkLayers: ['../IMGS/err1.png', '../IMGS/err2.png', '../IMGS/err3.png', '../IMGS/err4.png'],
+    bubbles: [[87.8, 49.9, 4.0], [88.6, 49.9, 4.2], [89.3, 49.9, 3.8]],
+    hint: ["Pozri sa na portrét na stene. Obrázky vedia ukrývať viac, než je na nich vidieť.", "Každý obrázkový súbor má aj svoje metadáta."],
     dialog: [
       { t: "Jedáleň. Tu sa posádka stretávala pri jedle.", pose: 2 },
       { t: "Nápis ERROR nad pultom bliká už celé hodiny. Radšej si ho nevšímaj.", pose: 1 },
       { t: "Dvere zase vyžadujú vlajku FLAG{...}. Nikto ju tu nenechal napísanú.", pose: 3 },
-      { t: "Na stene visí portrét kapitána. Fotky v sebe skrývajú viac než len obraz.", pose: 1 },
-      { t: "Pozri sa na vlastnosti súboru. Metadáta sa často využívajú na skrývanie poznámok.", pose: 2 }
-    ],
-    robotHint: [
-      { t: "Klikni na portrét na stene. Zobrazia sa údaje o súbore.", who: 'robot' },
-      { t: "Vlajka je v jednom z polí metadát. Hľadaj niečo, čo vyzerá ako komentár.", who: 'robot' }
+      { t: "Dobre sa rozhliadni. Nie všetko je presne tým, čím sa zdá.", pose: 1 }
     ],
     next: '../LVL5/lvl5.html'
   });

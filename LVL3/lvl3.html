@@ -13,30 +13,151 @@
 
 <script src="../script.js"></script>
 <script>
+  /* wall communication panel: a small display next to the door, the interface copies what is drawn on it */
+  const wpCells = (() => { const on = [0,1,5,6,12,18,23,24,16], fl = [3,9,15,21,10]; let h = '';
+    for (let i = 0; i < 25; i++) h += '<i class="' + (on.includes(i) ? 'on' : fl.includes(i) ? 'fl' : '') + '" style="animation-delay:-' + ((i * 7) % 26) / 10 + 's"></i>'; return h; })();
+  let wpSolved = false;
+  try { wpSolved = localStorage.getItem('orion7_wp_solved') === '1'; } catch (e) { }   // once cleaned, the record screen stays
+  /* after the virus is cleaned: personnel record of the crew member who worked on this computer (terminal lines + portrait) */
+  const wpLog = [['02:41:10', 'PRIHLÁSENIE: PC-03 // ARCHÍV'], ['02:44:55', 'POUŽÍVATEĽ: J. DEREDY'], ['02:45:02', 'POZÍCIA: STÁŽISTA, VÝCVIK'],
+    ['02:58:33', 'KOPÍROVANIE: LOGY SERVERA'], ['03:05:12', 'VSTUP DO SEKTORA D'], ['03:12:46', 'PRENOS ODOSLANÝ (ZEM)'],
+    ['03:14:02', 'SPOJENIE PRERUŠENÉ'], ['03:15:30', 'ODPOJENIE: PC-03 // ARCHÍV'], ['03:15:48', 'VYMAZANIE HISTÓRIE: NEÚSPEŠNÉ']];
+  const wpDosInner = () => '<div class="wp-top"><span>PANEL // ZÁZNAM</span><span>ORION-7</span></div>'
+    + '<div class="dos-log">' + wpLog.map((l, i) => '<div style="animation-delay:' + (i * 0.35) + 's"><u>' + l[0] + '</u> ' + l[1] + '</div>').join('')
+    + '</div>'
+    + '<div class="dos-pic"><img src="../IMGS/kaban_id.png" alt=""><span>DEREDY, J.</span></div>';
+  const wpMainInner = () => '<div class="wp-top"><span>PANEL</span><span>ORION-7</span></div>'
+    + '<div class="wp-grid">' + wpCells + '</div>'
+    + '<div class="wp-txt"><span>SPOJENIE SO ZEMOU:</span><span class="bad">ZLYHALO</span><span><b>SIGNÁL</b> 0 %</span><span>ZEM NEODPOVEDÁ</span><button class="wp-start" type="button">▶ ŠTART: VÍRUS</button></div>'
+    + '<div class="wp-low">POSLEDNÝ PRENOS<br>LODNÝ ČAS</div>'
+    + '<div class="wp-time">03<u>:</u>12</div>';
+  function wpHtmlNow() {
+    return '<div class="wp"><div class="wp-scr' + (wpSolved ? ' dos' : '') + '">' + (wpSolved ? wpDosInner() : wpMainInner()) + '</div></div>';
+  }
+  /* mini-game on the wall panel: LIGHTS OUT with a virus - a click flips the cell and its 4 neighbours, clean every infected (red) cell */
+  const wpG = { timer: null, n: 5, s: [], moves: 0, run: false, root: null };
+  document.addEventListener('click', e => {
+    const st = e.target.closest && e.target.closest('.wp-start');
+    if (st) { wpStart(st.closest('.wp')); return; }
+    if (e.target.closest && e.target.closest('.wp-reset')) { if (wpG.run && wpG.root) { wpG.s = wpG.init.slice(); wpG.moves = 0; wpPaint(); } return; }   // back to the starting pattern of this puzzle
+    const cell = e.target.closest && e.target.closest('.wp-grid.run i');
+    if (cell) wpHit(cell);
+  });
+  function wpFlip(i) {
+    const n = wpG.n, r = Math.floor(i / n), c = i % n;
+    [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => { if (y >= 0 && y < n && x >= 0 && x < n) wpG.s[y * n + x] ^= 1; });
+  }
+  function wpPaint() {
+    const root = wpG.root, cells = root.querySelectorAll('.wp-grid i'), left = wpG.s.reduce((a, b) => a + b, 0);
+    cells.forEach((c, i) => { c.className = wpG.s[i] ? 'bad' : 'tr'; c.style.animationDelay = ''; });
+    root.querySelector('.wp-txt').innerHTML = '<div class="wp-hud"><span>ČISTENIE SIETE</span><span class="bad">INFIKOVANÉ ' + left + '</span><button class="wp-reset" type="button">↻ OBNOVIŤ</button></div>';
+  }
+  function wpStart(root) {
+    const scr = root.querySelector('.wp-scr'); scr.classList.remove('dos'); scr.innerHTML = wpMainInner();
+    wpG.root = root; wpG.run = true; wpG.moves = 0; wpG.s = new Array(25).fill(0);
+    const picks = new Set(); while (picks.size < 3) picks.add(Math.floor(Math.random() * 25));    // scramble from a solved board, so it is always solvable (3 clicks = easiest)
+    picks.forEach(wpFlip);
+    if (!wpG.s.some(Boolean)) wpFlip(12);
+    wpG.init = wpG.s.slice();
+    root.querySelector('.wp-grid').classList.add('run'); root.querySelector('.wp-grid').classList.remove('won');
+    root.querySelector('.wp-low').innerHTML = 'KLIK PREPNE<br>BUNKU A SUSEDOV';
+    wpPaint();
+  }
+  function wpHit(c) {
+    if (!wpG.run || !wpG.root || !document.body.contains(wpG.root)) return;
+    const i = [...wpG.root.querySelectorAll('.wp-grid i')].indexOf(c); if (i < 0) return;
+    wpFlip(i); wpG.moves++; wpPaint();
+    if (!wpG.s.some(Boolean)) {
+      wpG.run = false; const root = wpG.root;
+      wpSolved = true; try { localStorage.setItem('orion7_wp_solved', '1'); } catch (e) { }
+      setTimeout(() => { if (document.body.contains(root)) { const scr = root.querySelector('.wp-scr'); scr.classList.add('dos'); scr.innerHTML = wpDosInner(); } }, 900);
+      root.querySelector('.wp-grid').classList.remove('run'); root.querySelector('.wp-grid').classList.add('won');
+      root.querySelector('.wp-txt').innerHTML = '<div class="wp-hud"><span class="ok">SIEŤ JE ČISTÁ</span></div>';
+    }
+  }
+
+  /* PC-03: network topology puzzle - route the message from EARTH to this archive around the damaged servers */
+  const NET_MSG = 'RkxBR3tvcmlvbjdfa29tdW5pa2FjaWV9';
+  const NET_ROUNDS = [
+    { name: 'HVIEZDA (STAR)', info: 'Spoj server s informáciou s týmto počítačom.', budget: 5,
+      nodes: { Z: [14, 30, 'SERVEROVŇA', 0, 1], H: [50, 30, 'HUB', 1], A: [30, 9, 'S1'], B: [70, 9, 'S2'], C: [30, 51, 'S3'], T: [92, 30, 'ARCHÍV', 0, 1] },
+      links: [['Z', 'H', 1], ['A', 'H', 1], ['B', 'H', 1], ['C', 'H', 1], ['T', 'H', 1], ['Z', 'A', 0], ['A', 'B', 0], ['B', 'T', 0], ['Z', 'C', 0], ['C', 'T', 0]] },
+    { name: 'OKRUH (RING)', info: '', budget: 6,
+      nodes: { Z: [14, 30, 'SERVEROVŇA', 0, 1], N1: [30, 9, 'S1'], N2: [70, 9, 'S2', 1], T: [92, 30, 'ARCHÍV', 0, 1], N4: [70, 51, 'S3'], N5: [30, 51, 'S4', 1] },
+      links: [['Z', 'N1', 1], ['N1', 'N2', 1], ['N2', 'T', 1], ['T', 'N4', 1], ['N4', 'N5', 1], ['N5', 'Z', 1], ['N1', 'N4', 0]] },
+    { name: 'SIEŤ (MESH)', info: '', budget: 4,
+      nodes: { Z: [14, 30, 'SERVEROVŇA', 0, 1], n1: [28, 9, 'S1'], n2: [28, 51, 'S2'], n3: [52, 9, 'S3', 1], n4: [52, 30, 'S4'], n5: [52, 51, 'S5', 1], n6: [76, 15, 'S6'], T: [94, 30, 'ARCHÍV', 0, 1] },
+      links: [['Z', 'n1', 1], ['n1', 'n3', 1], ['n3', 'n6', 1], ['n2', 'n5', 1], ['Z', 'n2', 0], ['n1', 'n2', 0], ['n1', 'n4', 0], ['n2', 'n4', 0], ['n3', 'n4', 0], ['n4', 'n6', 0], ['n4', 'n5', 0], ['n5', 'T', 0], ['n6', 'T', 0]] }
+  ];
+  const netS = { r: 0, on: [], root: null, done: false, solved: false };
+  try { netS.solved = localStorage.getItem('orion7_net_solved') === '1'; } catch (e) { }   // remember a finished puzzle
+  const netFinalInner = '<div class="net-head"><span>SPOJENIE: <b>OBNOVENÉ</b></span><span>PRIJATÁ SPRÁVA</span></div><div class="net-final">' + NET_MSG + '</div>';
+  const netHtml = '<div class="net"><div class="net-body">'
+    + '<div class="net-c"><button class="net-btn net-go" type="button">▶ SPUSTIŤ DIAGNOSTIKU</button></div></div></div>';
+  function netPath() {                                     // active cables between healthy servers: is there a route ZEM -> ARCHÍV?
+    const R = NET_ROUNDS[netS.r], adj = {};
+    R.links.forEach((l, i) => { if (netS.on[i] && !R.nodes[l[0]][3] && !R.nodes[l[1]][3]) { (adj[l[0]] = adj[l[0]] || []).push([l[1], i]); (adj[l[1]] = adj[l[1]] || []).push([l[0], i]); } });
+    const prev = { Z: null }, q = ['Z'];
+    while (q.length) { const a = q.shift(); if (a === 'T') break; (adj[a] || []).forEach(([b, i]) => { if (!(b in prev)) { prev[b] = [a, i]; q.push(b); } }); }
+    if (!('T' in prev)) return null;
+    const used = []; for (let c = 'T'; prev[c]; c = prev[c][0]) used.push(prev[c][1]); return used;
+  }
+  function netDraw(msg, err) {
+    const R = NET_ROUNDS[netS.r], body = netS.root.querySelector('.net-body'), path = netS.done ? netPath() : null;
+    const cnt = netS.on.filter(Boolean).length; let svg = '';
+    R.links.forEach((l, i) => { const a = R.nodes[l[0]], b = R.nodes[l[1]], on = netS.on[i], dead = on && (a[3] || b[3]);
+      const cls = 'net-l' + (path && path.includes(i) ? ' flow' : on ? (dead ? ' dead' : ' on') : '');
+      svg += '<line class="' + cls + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/><line class="net-hit" data-i="' + i + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'; });
+    Object.values(R.nodes).forEach(n => { const w = Math.max(13, n[2].length * 2.3 + 4); svg += '<g class="net-n' + (n[3] ? ' bad' : n[4] ? ' end' : '') + '"><rect x="' + (n[0] - w / 2) + '" y="' + (n[1] - 4) + '" width="' + w + '" height="8" rx="1.2"/><text x="' + n[0] + '" y="' + (n[1] + 1.2) + '">' + (n[3] ? '✕ ' : '') + n[2] + '</text></g>'; });
+    body.innerHTML = '<div class="net-head"><span></span><span>SPOJENIA ' + cnt + ' / ' + R.budget + '</span></div>'
+      + (R.info ? '<div class="net-info">' + R.info + '</div>' : '') + '<svg viewBox="-4 -3 108 66">' + svg + '</svg>'
+      + '<div class="net-foot"><span class="net-msg' + (err ? ' err' : '') + '">' + (msg || 'Klikni na spojenie, aby si ho zapojil alebo odpojil.') + '</span>' + (netS.done ? '<button class="net-btn net-next" type="button">' + (netS.r < 2 ? '▶ ĎALŠIA TOPOLÓGIA' : '▶ OTVORIŤ SPRÁVU') + '</button>' : '') + '</div>';
+  }
+  function netLoad(r) { netS.r = r; netS.done = false; netS.on = NET_ROUNDS[r].links.map(l => !!l[2]); netDraw(); }
+  document.addEventListener('click', e => {
+    const t = e.target; if (!t.closest) return;
+    const go = t.closest('.net-go'); if (go) { netS.root = go.closest('.net'); netLoad(0); return; }
+    const nx = t.closest('.net-next');
+    if (nx) {
+      if (netS.r < 2) { netLoad(netS.r + 1); return; }
+      netS.root.querySelector('.net-body').innerHTML = netFinalInner;
+      return;
+    }
+    const hit = t.closest('.net-hit');
+    if (hit && netS.root && document.body.contains(netS.root) && !netS.done) {
+      const i = +hit.dataset.i, R = NET_ROUNDS[netS.r];
+      if (!netS.on[i] && netS.on.filter(Boolean).length >= R.budget) { netDraw('Máš len ' + R.budget + ' spojení. Najprv jedno odpoj.', true); return; }
+      netS.on[i] = !netS.on[i];
+      if (netPath()) { netS.done = true; if (netS.r === 2) { netS.solved = true; try { localStorage.setItem('orion7_net_solved', '1'); } catch (e) { } } netDraw('SPOJENIE OBNOVENÉ. Správa prešla sieťou.'); } else netDraw();
+    }
+  });
+
   setupLevel({
     level: 3,
-    title: 'Serverovňa',
+    title: 'Komunikačná miestnosť',
     image: '../IMGS/LVL3_v2.webp',
-    doorPoly: [[65.04, 27.88], [66.23, 25.85], [76.08, 31.94], [77.06, 33.83], [77.06, 52.23], [75.76, 51.83], [65.04, 45.06]],   // dvere (% od obrázka)
+    doorPoly: [[65.04, 27.88], [66.23, 25.85], [76.08, 31.94], [77.06, 33.83], [77.06, 52.23], [75.76, 51.83], [65.04, 45.06]],   // door (% of the picture)
     mode: 'text',
-    hash: 'f2b45bf2bfbdebd3fb64ff220d44cfe8d28a17c53b1481e8cae4490d8f6afa32',   // SHA-256 od správnej vlajky
+    hash: 'af893c69a92b9caa18651c556622a594bb37afb996e3e25f55f62395aeed9d25',   // SHA-256 of the correct flag
     screens: [
-      { title: 'PC-01 // SERVER', poly: [[33.01, 35.45], [35.71, 33.83], [41.67, 30.04], [47.62, 29.09], [56.28, 29.09], [58.98, 33.56], [62.77, 36.54], [62.99, 44.65], [60.61, 46.68], [58.98, 43.98], [54.11, 40.6], [50.87, 38.57], [45.45, 40.6], [42.21, 43.3], [37.34, 47.36], [35.71, 46.01], [33.33, 43.03]],
-         output: 'RkxBR3tzZXJ2ZXJvdm5hX2hla21pfQ==' },
-      { title: 'PC-02 // KOMUNIKÁCIA', poly: [[51.08, 66.58], [54.11, 63.6], [58.44, 58.19], [62.77, 56.83], [70.35, 57.51], [71.97, 59.54], [75.76, 60.22], [80.63, 61.57], [82.25, 64.28], [82.03, 73.07], [79.55, 73.75], [75.76, 75.1], [74.68, 72.4], [64.94, 67.66], [58.44, 72.4], [56.82, 77.13], [54.11, 79.84], [51.95, 78.48], [50.87, 73.07]],
-         output: 'WmlhZG5hIHZsYWprYSB0dSBuaWUgamUuIEFsZSBrYXZhIHYgdGVqdG8gbG9kaSBqZSBuYW96YWogZG9icmEgOik=' }
+      { title: 'PANEL', poly: [[52.36, 21.2], [57.63, 24.0], [57.63, 28.9], [52.43, 26.05]], bare: true, get html() { return wpHtmlNow(); } },
+      { title: 'PC-01 // KOMUNIKÁCIA', poly: [[33.01, 35.45], [35.71, 33.83], [41.67, 30.04], [47.62, 29.09], [56.28, 29.09], [58.98, 33.56], [62.77, 36.54], [62.99, 44.65], [60.61, 46.68], [58.98, 43.98], [54.11, 40.6], [50.87, 38.57], [45.45, 40.6], [42.21, 43.3], [37.34, 47.36], [35.71, 46.01], [33.33, 43.03]],
+         output: 'TG9kIG11c2kgYnl0IHpuaWNlbmEuIFNhYm90YXogbW90b3JvdiB6YWNuZSBvIHBvbG5vY2ku' },
+      { title: 'PC-02 // KANCELÁRIA', poly: [[51.08, 66.58], [54.11, 63.6], [58.44, 58.19], [62.77, 56.83], [70.35, 57.51], [71.97, 59.54], [75.76, 60.22], [80.63, 61.57], [82.25, 64.28], [82.03, 73.07], [79.55, 73.75], [75.76, 75.1], [74.68, 72.4], [64.94, 67.66], [58.44, 72.4], [56.82, 77.13], [54.11, 79.84], [51.95, 78.48], [50.87, 73.07]],
+         output: 'WmlhZG5hIHZsYWprYSB0dSBuaWUgamUuIEFsZSBrYXZhIHYgdGVqdG8gbG9kaSBqZSBuYW96YWogZG9icmEgOik=' },
+      { title: 'PC-03 // ARCHÍV', poly: [[87.66, 51.42], [88.96, 50.61], [91.99, 51.96], [91.99, 55.21], [90.69, 56.29], [90.04, 58.19], [87.45, 57.51], [86.15, 56.56], [86.26, 55.48]],
+         get html() { return netS.solved ? '<div class="net"><div class="net-body">' + netFinalInner + '</div></div>' : netHtml; } }
     ],
+    blinkLayers: ['../IMGS/led1.png', '../IMGS/led2.png', '../IMGS/led3.png', '../IMGS/led4.png', '../IMGS/led5.png', '../IMGS/led6.png', '../IMGS/led7.png', '../IMGS/led8.png', '../IMGS/led9.png', '../IMGS/led10.png', '../IMGS/led11.png', '../IMGS/led12.png', '../IMGS/led13.png', '../IMGS/led14.png'],
+    fxSize: [924, 739],
+    screenFx: [{"t": "radar", "p": [[363, 175], [406, 154], [402, 214], [358, 224]]}, {"t": "radar", "p": [[665, 441], [696, 455], [691, 481], [659, 471]]}],
+    hint: ["Tie počítače niečo ukrývajú. Počkaj, kým sa znaky na obrazovke ustália.", "Text, ktorý končí znakom =, často býva zakódovaný ako base64."],
     dialog: [
-      { t: "Serverovňa. Tu sa zbiehajú všetky dáta lode.", pose: 3 },
-      { t: "Dvere sa zase neotvoria bez vlajky v tvare FLAG{...}.", pose: 1 },
-      { t: "Na oboch pracovných staniciach beží terminál. Skús na ne kliknúť.", pose: 2 },
-      { t: "Výstup vyzerá ako zvláštny text. Takto sa často zapisuje Base64.", pose: 1 },
+      { t: "Komunikačná miestnosť. Odtiaľto loď komunikovala so Zemou.", pose: 3 },
+      { t: "Dvere sa opäť zamkli a bez vlajky FLAG{...} sa neotvoria.", pose: 1 },
+      { t: "Na počítačoch tu beží terminál. Skús ich prezrieť.", pose: 2 },
+      { t: "Výstup vyzerá ako zvláštny text. Možno je zašifrovaný.", pose: 1 },
       { t: "Dekóduj ho a vlajku vpíš do terminálu pri dverách.", pose: 2 }
-    ],
-    robotHint: [
-      { t: "Klikni na oba počítače. Výstup je zakódovaný v Base64.", who: 'robot' },
-      { t: "Dekóduj ho napríklad pomocou atob() v konzole prehliadača alebo online dekodéra.", who: 'robot' },
-      { t: "Jeden z počítačov ťa len vyvádza z miery. Vlajka začína na FLAG{.", who: 'robot' }
     ],
     next: '../LVL4/lvl4.html'
   });
